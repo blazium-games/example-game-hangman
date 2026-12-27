@@ -17,12 +17,12 @@ func _on_button_main_menu_pressed() -> void:
 func _ready() -> void:
 	GlobalLobbyClient.disconnected_from_server.connect(_disconnected_from_server)
 	GlobalLobbyClient.lobbies_listed.connect(_lobbies_listed)
-	var result :LobbyResult = await GlobalLobbyClient.list_lobbies().finished
+	var result = await GlobalLobbyClient.list_lobbies().finished
 	if result.has_error():
 		logs.text = result.error
 
 
-func _lobbies_listed(lobbies: Array[LobbyInfo]) -> void:
+func _lobbies_listed(lobbies: Array) -> void:
 	for child in lobby_grid.get_children():
 		child.queue_free()
 	for lobby in lobbies:

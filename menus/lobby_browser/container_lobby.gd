@@ -5,7 +5,7 @@ var lobby_viewer_scene : PackedScene = load("res://menus/lobby_viewer/lobby_view
 @export var _lobby_players: Label
 @export var _password : LineEdit
 
-var lobby :LobbyInfo
+var lobby :Dictionary
 var logs: Label
 
 func _ready():
@@ -16,7 +16,7 @@ func _ready():
 
 
 func _on_button_pressed() -> void:
-	var result : ViewLobbyResult = await GlobalLobbyClient.join_lobby(lobby.id, _password.text).finished
+	var result = await GlobalLobbyClient.join_lobby(lobby.id, _password.text).finished
 	if result.has_error():
 		logs.text = result.error
 	else:

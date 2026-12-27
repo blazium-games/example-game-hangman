@@ -26,7 +26,7 @@ func _on_name_text_changed(new_text: String) -> void:
 
 
 func _on_button_save_pressed() -> void:
-	var result :LobbyResult= await GlobalLobbyClient.add_peer_user_data({"name": name_label.text}).finished
+	var result = await GlobalLobbyClient.add_peer_user_data({"name": name_label.text}).finished
 	if result.has_error():
 		logs_label.text = result.error
 		
@@ -47,5 +47,4 @@ func _disconnected_from_server(_reason: String):
 
 
 func _on_button_disconnect_pressed() -> void:
-	GlobalLobbyClient.reconnection_token = ""
 	GlobalLobbyClient.disconnect_from_server()

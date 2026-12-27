@@ -4,7 +4,7 @@ extends Control
 @onready var _peer_ready: Label = $Ready
 @onready var _kick_button: Button = $Button
 
-@export var peer : LobbyPeer
+@export var peer : Dictionary
 @export var logs : Label
 
 func _ready():
@@ -17,10 +17,10 @@ func _ready():
 
 
 func _on_button_pressed() -> void:
-	var result : LobbyResult = await GlobalLobbyClient.kick_peer(peer.id).finished
+	var result = await GlobalLobbyClient.kick_peer(peer.id).finished
 	if result.has_error():
 		logs.text = result.error
 
-func _on_peer_ready(updated_peer: LobbyPeer, p_ready: bool):
+func _on_peer_ready(updated_peer: Dictionary, p_ready: bool):
 	if updated_peer.id == peer.id:
 		_peer_ready.text = "Ready: " + str(p_ready)

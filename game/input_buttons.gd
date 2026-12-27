@@ -46,7 +46,7 @@ func _init() -> void:
 	var button: Button = Button.new()
 	button.text = "Del"
 	button.set_deferred("size_flags_horizontal", Control.SIZE_EXPAND_FILL)
-	if GlobalLobbyClient.is_host():
+	if not Engine.is_editor_hint() and GlobalLobbyClient.is_host():
 		button.pressed.connect(func(): delete_pressed.emit())
 	add_child(button)
 	sort_children.connect(_sort_children)
