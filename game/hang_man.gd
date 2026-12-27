@@ -30,7 +30,7 @@ func _ready() -> void:
 	_start_guessing(word)
 	# Take damage if needed
 	if GlobalLobbyClient.lobby.data.has("health"):
-		while health != len(body_parts):
+		while len(body_parts) > clampi(int(health), 0, 6):
 			take_damage()
 	GlobalLobbyClient.lobby_notified.connect(_lobby_notified)
 	GlobalLobbyClient.lobby_left.connect(_lobby_left)
@@ -50,11 +50,13 @@ func _received_lobby_data(data: Dictionary, is_private: bool):
 		_start_guessing(data.get("guessed", ""))
 		# Take damage if needed
 		if data.has("health"):
-			while data.get("health", 6) != len(body_parts):
+			while len(body_parts) > clampi(int(data.get("health", 6)), 0, 6):
 				take_damage()
 		# Update the words highlighted
 		for letter in data.get("pressed", {}):
-			var node : Button = inputButtons.get_node("Button" + letter)
+			var node := inputButtons.get_node_or_null("Button" + str(letter)) as Button
+			if node == null:
+				continue
 			node.flat = true
 			node.text = ""
 	
@@ -71,15 +73,17 @@ func _start_guessing(word):
 	letter_pad.update_word(word)
 
 
-func _lobby_notified(data: Dictionary, from_peer: LobbyPeer):
-		match data["command"]:
+func _lobby_notified(data: Dictionary, from_peer: Dictionary):
+		match data.get("command", ""):
 			"guess":
-				var guess = data["letter"]
+				var guess = data.get("letter", "")
+				if not guess is String or guess.length() != 1 or not guess in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+					return
 				var letters :Dictionary= GlobalLobbyClient.lobby.data.get("pressed", {})
 				if letters.get(guess, 0) == 1:
 					return
 				letters[guess] = 1
-				var result : LobbyResult = await GlobalLobbyClient.add_lobby_data({"pressed": letters}).finished
+				var result = await GlobalLobbyClient.add_lobby_data({"pressed": letters}).finished
 				if result.has_error():
 					logs.text = result.error
 				# Only peers can guess, this only calls to the host
@@ -109,7 +113,7 @@ func update_send_damage():
 
 func end_game():
 	# Delete private data
-	var result: LobbyResult = await GlobalLobbyClient.del_lobby_data(GlobalLobbyClient.host_data.keys(), true).finished
+	var result = await GlobalLobbyClient.del_lobby_data(GlobalLobbyClient.host_data.keys(), true).finished
 	if result.has_error():
 		logs.text = result.error
 	# Delete public data
@@ -139,7 +143,7 @@ func _lobby_left(_kicked: bool):
 
 func update_host_data(damage:= 0):
 	# Set on lobby data the word and the guessed word so far
-	var result : LobbyResult = await GlobalLobbyClient.add_lobby_data({"word": letter_pad.word}, true).finished
+	var result = await GlobalLobbyClient.add_lobby_data({"word": letter_pad.word}, true).finished
 	if result.has_error():
 		logs.text = result.error
 	result = await GlobalLobbyClient.add_lobby_data({"guessed": letter_pad.guessed_word, "health": len(body_parts) - damage}).finished
@@ -161,7 +165,7 @@ func _lobby_tagged(tags: Dictionary):
 		
 
 func leave_lobby():
-	var result : LobbyResult = await GlobalLobbyClient.leave_lobby().finished
+	var result = await GlobalLobbyClient.leave_lobby().finished
 	if result.has_error():
 		logs.text = result.error
 	else:

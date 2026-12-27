@@ -21,7 +21,7 @@ var container_peer_scene :PackedScene = preload("res://menus/lobby_viewer/contai
 var title := ""
 
 func _on_button_main_menu_pressed() -> void:
-	var result : LobbyResult = await GlobalLobbyClient.leave_lobby().finished
+	var result = await GlobalLobbyClient.leave_lobby().finished
 	if result.has_error():
 		logs_label.text = result.error
 
@@ -67,7 +67,7 @@ func _ready() -> void:
 		lobby_grid.add_child(peer_container)
 	_lobby_tagged.call_deferred(GlobalLobbyClient.lobby.tags)
 
-func _peer_joined(peer: LobbyPeer):
+func _peer_joined(peer: Dictionary):
 	var peer_container := container_peer_scene.instantiate()
 	peer_container.peer = peer
 	peer_container.logs = logs_label
@@ -75,17 +75,17 @@ func _peer_joined(peer: LobbyPeer):
 	update_title()
 	update_start_button()
 
-func _peer_left(peer: LobbyPeer, _kicked: bool):
+func _peer_left(peer: Dictionary, _kicked: bool):
 	for child in lobby_grid.get_children():
 		if child.peer.id == peer.id:
 			child.queue_free()
 	update_title()
 	update_start_button()
 
-func _peer_ready(_peer: LobbyPeer, _p_ready: bool):
+func _peer_ready(_peer: Dictionary, _p_ready: bool):
 	update_start_button()
 
-func _peer_messaged(peer: LobbyPeer, chat_message: String):
+func _peer_messaged(peer: Dictionary, chat_message: String):
 	var message :String=  "[b]" + peer.user_data.get("name", "") + "[/b]: " + chat_message + "\n"
 	chat_text.text += message
 
@@ -112,15 +112,15 @@ func update_ready_button(is_ready: bool):
 		ready_button.text = "Ready"
 
 func _on_ready_pressed() -> void:
-	var new_ready := !GlobalLobbyClient.peer.ready
-	var result :LobbyResult = await GlobalLobbyClient.set_lobby_ready(new_ready).finished
+	var new_ready: bool = not GlobalLobbyClient.peer.ready
+	var result = await GlobalLobbyClient.set_lobby_ready(new_ready).finished
 	if result.has_error():
 		logs_label.text = result.error
 	else:
 		update_ready_button(new_ready)
 
 func _on_seal_pressed() -> void:
-	var result :LobbyResult = await GlobalLobbyClient.set_lobby_sealed(!GlobalLobbyClient.lobby.sealed).finished
+	var result = await GlobalLobbyClient.set_lobby_sealed(!GlobalLobbyClient.lobby.sealed).finished
 	if result.has_error():
 		logs_label.text = result.error
 
@@ -130,7 +130,7 @@ func _lobby_sealed(_sealed: bool):
 
 func _on_start_pressed() -> void:
 	# Triggers `_lobby_tagged()` function via signal for all players.
-	var result :LobbyResult = await GlobalLobbyClient.add_lobby_tags({"game_state": "started"}).finished
+	var result = await GlobalLobbyClient.add_lobby_tags({"game_state": "started"}).finished
 	if result.has_error():
 		logs_label.text = result.error
 
@@ -138,7 +138,7 @@ func _on_start_pressed() -> void:
 func _on_chat_button_pressed() -> void:
 	if chat_input.text.is_empty():
 		return
-	var result :LobbyResult = await GlobalLobbyClient.send_chat_message(chat_input.text).finished
+	var result = await GlobalLobbyClient.send_chat_message(chat_input.text).finished
 	if result.has_error():
 		logs_label.text = result.error
 	chat_input.clear()

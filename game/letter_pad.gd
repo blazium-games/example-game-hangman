@@ -22,7 +22,7 @@ func letterPressed(buttonId: int):
 		word_label.text = word
 	else:
 		# Send the letter to the host
-		var result :LobbyResult = await GlobalLobbyClient.notify_lobby({"command": "guess", "letter": letter}).finished
+		var result = await GlobalLobbyClient.notify_lobby({"command": "guess", "letter": letter}).finished
 		if result.has_error():
 			logs.text = result.error
 

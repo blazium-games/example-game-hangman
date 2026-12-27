@@ -19,13 +19,13 @@ var confirm_exit: ConfirmationDialog
 
 func _ready() -> void:
 	GlobalLobbyClient.log_updated.connect(_log_updated)
-	_connected_to_server(GlobalLobbyClient.peer, "")
+	_connected_to_server(GlobalLobbyClient.peer)
 	GlobalLobbyClient.connected_to_server.connect(_connected_to_server)
 	if not (OS.get_name() in ["Android", "iOS", "Web"]):
 		quit_button.show()
 		create_quit_dialog()
 
-func _connected_to_server(peer: LobbyPeer, _reconnection_token: String):
+func _connected_to_server(peer: Dictionary):
 	var peer_name: String = peer.user_data.get("name", "")
 	
 	# If no name
@@ -63,7 +63,7 @@ func _on_button_lobby_pressed() -> void:
 
 
 func _on_set_name_pressed() -> void:
-	var result :LobbyResult= await GlobalLobbyClient.add_peer_user_data({"name": peer_name_line_edit.text}).finished
+	var result = await GlobalLobbyClient.add_peer_user_data({"name": peer_name_line_edit.text}).finished
 	if result.has_error():
 		logs.text = result.error
 	else:
@@ -113,5 +113,5 @@ func _on_quit_button_pressed() -> void:
 
 
 func _input(_event):
-	if Input.is_action_just_pressed("ui_cancel"):
+	if quit_button.visible and Input.is_action_just_pressed("ui_cancel"):
 		_on_quit_button_pressed()
