@@ -1,4 +1,5 @@
 """Single local Hangman room for the example. Run with websockets 15.0.1."""
+import argparse
 import asyncio
 import json
 from itertools import count
@@ -147,9 +148,26 @@ async def connected(socket):
             del connections[peer]
 
 
+def allowed_origins(web_port=None):
+    origins = [None]  # Native WebSocketPeer sends no Origin header.
+    if web_port is not None:
+        if not 1 <= web_port <= 65535:
+            raise ValueError("Use an HTTP port between 1 and 65535.")
+        origin = "http://127.0.0.1"
+        origins.append(origin if web_port == 80 else f"{origin}:{web_port}")
+    return origins
+
+
 async def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--web-port", type=int, help="Also allow the local HTTP game page on 127.0.0.1 at this port")
+    args = parser.parse_args()
+    try:
+        origins = allowed_origins(args.web_port)
+    except ValueError as error:
+        parser.error(str(error))
     async with serve(connected, "127.0.0.1", 8080, subprotocols=["blazium"],
-                     origins=[None], max_size=16384) as server:
+                     origins=origins, max_size=16384) as server:
         print("HANGMAN_FIXTURE_READY", flush=True)
         await server.serve_forever()
 

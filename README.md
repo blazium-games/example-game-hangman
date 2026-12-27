@@ -18,6 +18,14 @@ Open project.godot in Blazium and run the main scene. The menu opens offline. Ch
 
 This example uses WebSocketPeer with the original Hangman lobby messages, including the all-zero demo game ID. No engine module, addon, account or hosted service is required. The only endpoint is ws://127.0.0.1:8080/connect. If disconnected, set a name again and rejoin the lobby. It does not reuse credentials from older installations.
 
+## Local browser export
+
+A browser sends the origin of the page that opened the connection. The fixture accepts native clients only by default. For a local browser test, serve the exported Web folder over HTTP on the same computer. For example, in that folder run `python -m http.server 8911 --bind 127.0.0.1`. Start the fixture from the project folder with `python tests/lobby_fixture.py --web-port 8911` and open `http://127.0.0.1:8911/`. Use the same port in all three places. The lobby itself still listens on port 8080.
+
+The flag allows that one page origin alongside native clients. Stop the server when you finish testing. A public page, a file opened directly from disk or a different host such as `localhost` will not match.
+
+If the connection drops during a chat message, the sender may time out even if the room receives it later. Enter your name again, rejoin an open room and check with the other players before resending. If the host left or the server restarted, create a new room.
+
 ## Earlier SDK projects
 
 If you already run the native LobbyClient on an older SDK, keep your existing project or use the [original SDK example](https://github.com/blazium-games/example-game-hangman/tree/53383ef1847cbe88c9fd44c1fce0865dffd4ac51). That version uses the SDK server settings and reconnect tokens. It requires the native lobby classes.

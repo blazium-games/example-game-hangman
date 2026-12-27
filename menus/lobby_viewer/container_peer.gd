@@ -11,9 +11,7 @@ func _ready():
 	GlobalLobbyClient.peer_ready.connect(_on_peer_ready)
 	_peer_name.text = peer.user_data.get("name", "")
 	_peer_ready.text = "Ready: " + str(peer.ready)
-	# If not host, hide kick button
-	if GlobalLobbyClient.lobby.host != GlobalLobbyClient.peer.id:
-		_kick_button.visible = false
+	_kick_button.visible = GlobalLobbyClient.is_host() and peer.id != GlobalLobbyClient.peer.id
 
 
 func _on_button_pressed() -> void:
