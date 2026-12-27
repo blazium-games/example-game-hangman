@@ -21,6 +21,7 @@ func _ready() -> void:
 	GlobalLobbyClient.log_updated.connect(_log_updated)
 	_connected_to_server(GlobalLobbyClient.peer)
 	GlobalLobbyClient.connected_to_server.connect(_connected_to_server)
+	GlobalLobbyClient.disconnected_from_server.connect(_disconnected_from_server)
 	if not (OS.get_name() in ["Android", "iOS", "Web"]):
 		quit_button.show()
 		create_quit_dialog()
@@ -46,7 +47,10 @@ func _connected_to_server(peer: Dictionary):
 		set_name_menu.visible = false
 		multiplayer_button.grab_focus()
 		
-	logs.text = ""
+	logs.text = GlobalLobbyClient.take_disconnect_notice()
+
+func _disconnected_from_server(_reason: String):
+	_connected_to_server(GlobalLobbyClient.peer)
 
 func _log_updated(command: String, logs_text: String):
 	if command == "error":

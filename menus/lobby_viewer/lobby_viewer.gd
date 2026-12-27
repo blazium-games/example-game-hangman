@@ -26,7 +26,7 @@ func _on_button_main_menu_pressed() -> void:
 		logs_label.text = result.error
 
 func update_title():
-	lobby_label.text = GlobalLobbyClient.lobby.lobby_name + " " + str(GlobalLobbyClient.lobby.players) + "/" + str(GlobalLobbyClient.lobby.max_players)
+	lobby_label.text = "%s %d/%d" % [GlobalLobbyClient.lobby.lobby_name, GlobalLobbyClient.lobby.players, GlobalLobbyClient.lobby.max_players]
 	
 	if GlobalLobbyClient.lobby.sealed:
 		seal_button.text = "Unseal"

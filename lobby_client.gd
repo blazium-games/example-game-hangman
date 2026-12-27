@@ -40,6 +40,7 @@ var _socket: WebSocketPeer
 var _pending: Dictionary = {}
 var _queued: Array[String] = []
 var _sequence := 0
+var _disconnect_notice := ""
 
 
 func is_host() -> bool:
@@ -66,11 +67,14 @@ func _process(_delta: float) -> void:
 		return
 	_socket.poll()
 	if _socket.get_ready_state() == WebSocketPeer.STATE_CLOSED:
-		_close("Start the local lobby server on port 8080, then try again.")
+		if peer.id != "":
+			_close("Lost connection to the local lobby.")
+		else:
+			_close("Check the local lobby server on port 8080." + (" Check its --web-port setting." if OS.has_feature("web") else ""))
 		return
 	for request in _pending.values():
 		if Time.get_ticks_msec() >= request.deadline:
-			_close("Local lobby timed out. Try again.")
+			_close("Local lobby timed out.")
 			return
 	while _socket != null and _socket.get_available_packet_count() > 0:
 		var packet = JSON.parse_string(_socket.get_packet().get_string_from_utf8())
@@ -83,7 +87,7 @@ func _process(_delta: float) -> void:
 				return
 
 
-func _close(reason: String) -> void:
+func _close(reason: String, intentional := false) -> void:
 	var was_connected: bool = peer.id != ""
 	if _socket != null:
 		_socket.close()
@@ -97,11 +101,21 @@ func _close(reason: String) -> void:
 		request.finish(reason)
 	log_updated.emit("error", reason)
 	if was_connected:
+		if not intentional:
+			_disconnect_notice = reason + " Enter your name and rejoin if the room is open."
+			if not requests.is_empty():
+				_disconnect_notice += " Check with others before resending."
 		disconnected_from_server.emit(reason)
 
 
+func take_disconnect_notice() -> String:
+	var notice := _disconnect_notice
+	_disconnect_notice = ""
+	return notice
+
+
 func disconnect_from_server() -> void:
-	_close("Disconnected.")
+	_close("Disconnected.", true)
 
 
 func _reset_lobby() -> void:

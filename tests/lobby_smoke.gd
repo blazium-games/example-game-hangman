@@ -71,6 +71,19 @@ func _run() -> void:
 	if result.has_error() or not guest.lobby.is_empty():
 		_fail("leave " + result.error)
 		return
+	guest.disconnect_from_server()
+	if not guest.take_disconnect_notice().is_empty():
+		_fail("intentional disconnect showed a recovery warning")
+		return
+	host.send_chat_message("pending")
+	host._close("Local lobby timed out.")
+	var notice := host.take_disconnect_notice()
+	if not notice.contains("timed out") or not notice.contains("rejoin") or not notice.contains("before resending"):
+		_fail("missing timeout guidance")
+		return
+	if not host.take_disconnect_notice().is_empty():
+		_fail("stale disconnect notice")
+		return
 	print("HANGMAN_LOBBY_OK")
 	host.queue_free()
 	guest.queue_free()
